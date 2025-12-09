@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGC Ad Creator - T-Shirt Design Upload</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        /* Configuration Panel */
+        .config-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .config-panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #e94560;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .config-item label {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .config-item input,
+        .config-item select {
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .config-item input:focus,
+        .config-item select:focus {
+            outline: none;
+            border-color: #e94560;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .config-item input::placeholder {
+            color: #666;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed rgba(233, 69, 96, 0.5);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            background: rgba(233, 69, 96, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.1);
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: #fff;
+        }
+
+        .upload-zone h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-zone p {
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .browse-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .browse-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Preview Grid */
+        .preview-section {
+            margin-bottom: 30px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-header h2 {
+            font-size: 1.3rem;
+        }
+
+        .preview-count {
+            background: rgba(233, 69, 96, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #e94560;
+        }
+
+        .clear-all-btn {
+            padding: 8px 20px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-all-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #e94560;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .preview-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .preview-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .preview-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+        }
+
+        .preview-card .card-info {
+            padding: 15px;
+        }
+
+        .preview-card .filename {
+            font-size: 0.85rem;
+            color: #ccc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-card .filesize {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #e94560;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 193, 7, 0.9);
+            color: #000;
+        }
+
+        .status-badge.processing {
+            background: rgba(33, 150, 243, 0.9);
+            color: #fff;
+        }
+
+        .status-badge.completed {
+            background: rgba(76, 175, 80, 0.9);
+            color: #fff;
+        }
+
+        .status-badge.error {
+            background: rgba(244, 67, 54, 0.9);
+            color: #fff;
+        }
+
+        /* Submit Section */
+        .submit-section {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+        }
+
+        .submit-btn {
+            padding: 18px 60px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border: none;
+            border-radius: 40px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(233, 69, 96, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .submit-btn .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .submit-btn .loading-spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        .submit-btn.loading .loading-spinner {
+            display: inline-block;
+        }
+
+        .submit-btn.loading .btn-text {
+            display: inline;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .submit-info {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Progress Log */
+        .progress-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-log {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 10px 15px;
+            border-left: 3px solid #e94560;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+        }
+
+        .log-entry .timestamp {
+            color: #666;
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+        }
+
+        .log-entry.success {
+            border-left-color: #4caf50;
+        }
+
+        .log-entry.error {
+            border-left-color: #f44336;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left: 4px solid #4caf50;
+        }
+
+        .toast.error {
+            border-left: 4px solid #f44336;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            fill: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .upload-zone {
+                padding: 40px 20px;
+            }
+
+            .preview-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .submit-btn {
+                padding: 15px 40px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 UGC Ad Creator</h1>
+            <p class="subtitle">Upload your t-shirt designs and generate professional UGC video ads</p>
+        </header>
+
+        <!-- Configuration Panel -->
+        <div class="config-panel">
+            <h2>⚙️ Configuration</h2>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label for="webhookUrl">n8n Webhook URL</label>
+                    <input type="url" id="webhookUrl" placeholder="https://your-n8n-instance.com/webhook/ugc-ad" 
+                           value="http://localhost:5678/webhook/ugc-ad">
+                </div>
+                <div class="config-item">
+                    <label for="email">Notification Email</label>
+                    <input type="email" id="email" placeholder="your@email.com">
+                </div>
+                <div class="config-item">
+                    <label for="brandName">Brand Name</label>
+                    <input type="text" id="brandName" placeholder="Revolt Drip" value="Revolt Drip">
+                </div>
+                <div class="config-item">
+                    <label for="targetAudience">Target Audience</label>
+                    <select id="targetAudience">
+                        <option value="gen-z">Gen Z (18-24)</option>
+                        <option value="millennials">Millennials (25-40)</option>
+                        <option value="general">General Audience</option>
+                        <option value="streetwear">Streetwear Enthusiasts</option>
+                        <option value="fitness">Fitness & Active</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label for="adStyle">Ad Style</label>
+                    <select id="adStyle">
+                        <option value="casual-review">Casual Review</option>
+                        <option value="unboxing">Unboxing Experience</option>
+                        <option value="lifestyle">Lifestyle Showcase</option>
+                        <option value="testimonial">Customer Testimonial</option>
+                        <option value="trending">Trending/Viral Style</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label for="modelGender">Model Preference</label>
+                    <select id="modelGender">
+                        <option value="mixed">Mixed (Auto-select)</option>
+                        <option value="male">Male Models</option>
+                        <option value="female">Female Models</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                </svg>
+            </div>
+            <h3>Drop your T-shirt designs here</h3>
+            <p>Supports PNG, JPG, WEBP • Max 10MB per file</p>
+            <button class="browse-btn" onclick="document.getElementById('fileInput').click()">
+                Browse Files
+            </button>
+            <input type="file" id="fileInput" multiple accept="image/png,image/jpeg,image/webp">
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section" id="previewSection">
+            <div class="preview-header">
+                <h2>📦 Uploaded Designs</h2>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <span class="preview-count" id="previewCount">0 designs</span>
+                    <button class="clear-all-btn" onclick="clearAllDesigns()">Clear All</button>
+                </div>
+            </div>
+            <div class="preview-grid" id="previewGrid">
+                <div class="empty-state" id="emptyState">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                    </svg>
+                    <p>No designs uploaded yet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Section -->
+        <div class="submit-section">
+            <button class="submit-btn" id="submitBtn" onclick="processDesigns()" disabled>
+                <span class="loading-spinner"></span>
+                <span class="btn-text">🚀 Generate UGC Ads</span>
+            </button>
+            <p class="submit-info">Each design will generate an 8-second professional UGC video ad</p>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section" id="progressSection">
+            <h2 style="margin-bottom: 15px;">📊 Processing Log</h2>
+            <div class="progress-log" id="progressLog"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // State
+        let uploadedDesigns = [];
+
+        // Elements
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewGrid = document.getElementById('previewGrid');
+        const previewCount = document.getElementById('previewCount');
+        const emptyState = document.getElementById('emptyState');
+        const submitBtn = document.getElementById('submitBtn');
+        const progressSection = document.getElementById('progressSection');
+        const progressLog = document.getElementById('progressLog');
+
+        // Drag & Drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        uploadZone.addEventListener('click', (e) => {
+            if (e.target === uploadZone || e.target.closest('.upload-icon') || e.target.tagName === 'H3' || e.target.tagName === 'P') {
+                fileInput.click();
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        // Handle Files
+        function handleFiles(files) {
+            const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
+            const maxSize = 10 * 1024 * 1024; // 10MB
+
+            Array.from(files).forEach(file => {
+                if (!validTypes.includes(file.type)) {
+                    showToast(`${file.name} is not a valid image type`, 'error');
+                    return;
+                }
+                if (file.size > maxSize) {
+                    showToast(`${file.name} exceeds 10MB limit`, 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const design = {
+                        id: Date.now() + Math.random(),
+                        name: file.name,
+                        size: file.size,
+                        base64: e.target.result.split(',')[1],
+                        preview: e.target.result,
+                        status: 'pending'
+                    };
+                    uploadedDesigns.push(design);
+                    updatePreview();
+                    showToast(`${file.name} added successfully`, 'success');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Update Preview
+        function updatePreview() {
+            const designCards = uploadedDesigns.map(design => `
+                <div class="preview-card" data-id="${design.id}">
+                    <span class="status-badge ${design.status}">${design.status}</span>
+                    <button class="remove-btn" onclick="removeDesign('${design.id}')">✕</button>
+                    <img src="${design.preview}" alt="${design.name}">
+                    <div class="card-info">
+                        <div class="filename" title="${design.name}">${design.name}</div>
+                        <div class="filesize">${formatFileSize(design.size)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            previewGrid.innerHTML = uploadedDesigns.length > 0 ? designCards : `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                    </svg>
+                    <p>No designs uploaded yet</p>
+                </div>
+            `;
+
+            previewCount.textContent = `${uploadedDesigns.length} design${uploadedDesigns.length !== 1 ? 's' : ''}`;
+            submitBtn.disabled = uploadedDesigns.length === 0;
+        }
+
+        // Remove Design
+        function removeDesign(id) {
+            uploadedDesigns = uploadedDesigns.filter(d => d.id != id);
+            updatePreview();
+        }
+
+        // Clear All
+        function clearAllDesigns() {
+            uploadedDesigns = [];
+            updatePreview();
+            showToast('All designs cleared', 'success');
+        }
+
+        // Format File Size
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // Process Designs
+        async function processDesigns() {
+            const webhookUrl = document.getElementById('webhookUrl').value;
+            const email = document.getElementById('email').value;
+            const brandName = document.getElementById('brandName').value;
+            const targetAudience = document.getElementById('targetAudience').value;
+            const adStyle = document.getElementById('adStyle').value;
+            const modelGender = document.getElementById('modelGender').value;
+
+            if (!webhookUrl) {
+                showToast('Please enter webhook URL', 'error');
+                return;
+            }
+
+            if (!email) {
+                showToast('Please enter your email', 'error');
+                return;
+            }
+
+            submitBtn.classList.add('loading');
+            submitBtn.querySelector('.btn-text').textContent = 'Processing...';
+            submitBtn.disabled = true;
+
+            progressSection.classList.add('active');
+            progressLog.innerHTML = '';
+            addLogEntry('Starting UGC ad generation pipeline...');
+
+            for (let i = 0; i < uploadedDesigns.length; i++) {
+                const design = uploadedDesigns[i];
+                updateDesignStatus(design.id, 'processing');
+                addLogEntry(`Processing design ${i + 1}/${uploadedDesigns.length}: ${design.name}`);
+
+                try {
+                    const payload = {
+                        imageBase64: design.base64,
+                        email: email,
+                        name: brandName,
+                        designName: design.name,
+                        targetAudience: targetAudience,
+                        adStyle: adStyle,
+                        modelGender: modelGender,
+                        adDuration: 8,
+                        workflow: 'ugc-ad-creation'
+                    };
+
+                    const response = await fetch(webhookUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        updateDesignStatus(design.id, 'completed');
+                        addLogEntry(`✅ ${design.name} sent successfully! Request ID: ${result.requestId || 'N/A'}`, 'success');
+                    } else {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                } catch (error) {
+                    updateDesignStatus(design.id, 'error');
+                    addLogEntry(`❌ Failed to process ${design.name}: ${error.message}`, 'error');
+                }
+
+                // Small delay between requests
+                if (i < uploadedDesigns.length - 1) {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+
+            addLogEntry('🎉 All designs submitted! Check your email for updates.', 'success');
+            showToast('All designs submitted for processing!', 'success');
+
+            submitBtn.classList.remove('loading');
+            submitBtn.querySelector('.btn-text').textContent = '🚀 Generate UGC Ads';
+            submitBtn.disabled = false;
+        }
+
+        // Update Design Status
+        function updateDesignStatus(id, status) {
+            const design = uploadedDesigns.find(d => d.id == id);
+            if (design) {
+                design.status = status;
+                const card = document.querySelector(`.preview-card[data-id="${id}"]`);
+                if (card) {
+                    const badge = card.querySelector('.status-badge');
+                    badge.className = `status-badge ${status}`;
+                    badge.textContent = status;
+                }
+            }
+        }
+
+        // Add Log Entry
+        function addLogEntry(message, type = '') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `
+                <div class="timestamp">${timestamp}</div>
+                <div>${message}</div>
+            `;
+            progressLog.appendChild(entry);
+            progressLog.scrollTop = progressLog.scrollHeight;
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span>${type === 'success' ? '✓' : '✕'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
